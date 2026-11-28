@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+  <title>Remote Desktop Viewer</title>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <style>
+    body { margin: 0; background: #111; color: #0f0; font: 14px monospace; }
+    #grid { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; }
+    figure { margin: 0; flex: 1 1 45%; min-width: 300px; }
+    figcaption { padding: 4px 0; }
+    img { width: 100%; display: block; background: #000; }
+  </style>
+</head>
+<body>
+  <div id="status">starting...</div>
+  <div id="grid"></div>
+  <script>
+    const status = document.getElementById("status");
+    const grid = document.getElementById("grid");
+    const imgs = {};
+
+    function getImg(id) {
+      if (!imgs[id]) {
+        const fig = document.createElement("figure");
+        fig.innerHTML = `<figcaption>Monitor ${id}</figcaption><img>`;
+        grid.appendChild(fig);
+        imgs[id] = fig.querySelector("img");
+      }
+      return imgs[id];
+    }
+
+    if (typeof io === "undefined") {
+      status.textContent = "socket.io library failed to load";
+    } else {
+      const socket = io();
+      socket.on("connect", () => status.textContent = "connected, waiting for frames...");
+      socket.on("connect_error", (e) => status.textContent = "connect error: " + e.message);
+      socket.on("update_screen", (data) => {
+        getImg(data.monitor).src = "data:image/jpeg;base64," + data.image;
+        status.textContent = "streaming " + Object.keys(imgs).length + " monitor(s)";
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+pynput
+mss
+pillow
+flask
+flask-socketio 
+eventlet
+requests 
+websocket-client
